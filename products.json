@@ -1,0 +1,25 @@
+{
+  "updated": "2026-12-12",
+  "tag": "",
+  "headline": "The viral gifts, gadgets and gear everyone's adding to cart before the holidays.",
+  "items": [
+    {"name": "Owala FreeSip Water Bottle", "cat": "Home", "kind": "bottle", "badge": "Viral on TikTok", "tier": "$$", "why": "Built-in straw or wide-mouth sip, stays cold for hours, and the colorways keep selling out.", "q": "Owala FreeSip water bottle"},
+    {"name": "Canon PowerShot G7 X Mark III", "cat": "Tech", "kind": "camera", "badge": "Creator favorite", "tier": "$$$", "why": "The pocket camera behind half the vlogs on your feed. 4K video and that flash-photo look.", "q": "Canon PowerShot G7 X Mark III"},
+    {"name": "Clicks Power Keyboard", "cat": "Tech", "kind": "phone", "badge": "Viral on TikTok", "tier": "$$", "why": "Snaps onto an iPhone and turns it into a mini keyboard phone. Everyone's trying it.", "q": "Clicks Power Keyboard iPhone"},
+    {"name": "NeeDoh Squishmas Advent Calendar", "cat": "Home", "kind": "toy", "badge": "Gift pick", "tier": "$$", "why": "24 days of squishy sensory toys. One of the season's most-wanted viral gifts.", "q": "NeeDoh advent calendar"},
+    {"name": "Logitech G502 Hero Mouse", "cat": "Gaming", "kind": "mouse", "badge": "Best seller", "tier": "$$", "why": "From the best-selling gaming mouse line, with 11 programmable buttons and adjustable weights.", "q": "Logitech G502 Hero gaming mouse"},
+    {"name": "SteelSeries Arctis Nova 5 Wireless", "cat": "Gaming", "kind": "headset", "badge": "Best seller", "tier": "$$$", "why": "Huge battery life, game-specific sound presets, and it switches between PS5, Switch 2 and PC.", "q": "SteelSeries Arctis Nova 5 Wireless"},
+    {"name": "Camp Snap Screen-Free Camera", "cat": "Tech", "kind": "camera", "badge": "Trending", "tier": "$$", "why": "No screen, no apps, just point and shoot. The anti-phone camera trend in one box.", "q": "Camp Snap camera"},
+    {"name": "Ninja CREAMi Ice Cream Maker", "cat": "Home", "kind": "appliance", "badge": "Viral on TikTok", "tier": "$$$", "why": "Turns frozen bases into ice cream, protein treats and sorbet. Endless recipe videos.", "q": "Ninja CREAMi"},
+    {"name": "Shark ChillPill Personal Fan", "cat": "Tech", "kind": "fan", "badge": "Viral on TikTok", "tier": "$$", "why": "Fan, mist and cooling plate in one clip-on gadget. A go-to for the gym and travel.", "q": "Shark ChillPill fan"},
+    {"name": "LANEIGE Lip Sleeping Mask", "cat": "Style", "kind": "jar", "badge": "Gift pick", "tier": "$", "why": "The overnight lip mask on every nightstand. An easy stocking stuffer that always lands.", "q": "LANEIGE Lip Sleeping Mask"},
+    {"name": "GameSir G7 Pro Controller", "cat": "Gaming", "kind": "controller", "badge": "Trending", "tier": "$$", "why": "Premium controller features without the premium price, for Xbox and PC.", "q": "GameSir G7 Pro controller"},
+    {"name": "Dreame Pocket Hair Dryer", "cat": "Style", "kind": "dryer", "badge": "New", "tier": "$$$", "why": "A tiny folding dryer that made a splash at CES 2026 and stayed viral all year.", "q": "Dreame Pocket hair dryer"},
+    {"name": "Stanley Quencher Tumbler", "cat": "Home", "kind": "cup", "badge": "Best seller", "tier": "$$", "why": "The cup that started the cup wars. Still topping wish lists in every color.", "q": "Stanley Quencher tumbler"},
+    {"name": "Kodak PIXPRO FZ55 Camera", "cat": "Tech", "kind": "camera", "badge": "Best seller", "tier": "$$$", "why": "The simple digicam that rode the Y2K photo trend into Amazon's top-selling cameras.", "q": "Kodak PIXPRO FZ55"},
+    {"name": "Medicube Jelly Gel Mask", "cat": "Style", "kind": "jar", "badge": "Viral on TikTok", "tier": "$", "why": "A SkinTok favorite that turns clear when it's done soaking in.", "q": "Medicube jelly mask PDRN"},
+    {"name": "HyperX Cloud II Headset", "cat": "Gaming", "kind": "headset", "badge": "Best seller", "tier": "$$", "why": "The comfy, reliable headset that keeps landing on best-of lists year after year.", "q": "HyperX Cloud II headset"},
+    {"name": "Desk Goose Figurine", "cat": "Home", "kind": "toy", "badge": "Gift pick", "tier": "$", "why": "A desk goose you dress up in little outfits. Weird, funny, and everyone wants one.", "q": "desk goose figurine outfits"},
+    {"name": "ZELUS Weighted Vest", "cat": "Style", "kind": "apparel", "badge": "Trending", "tier": "$$", "why": "The weighted-walking trend's go-to vest, all over TikTok fitness roundups.", "q": "ZELUS weighted vest"}
+  ]
+}

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trend Drops</title>
+<meta name="claude:search" content="Trend Drops is an online shop of trending and viral products, refreshed daily. Shoppers browse the top picks, filter by category and price, sort and search, then tap through to buy on Amazon. It looks like a clean modern storefront with soft colored product tiles and illustrated product art, like a curated gift guide or affiliate deals site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101114);--alt:light-dark(#f5f4f1,#17181c);--card:light-dark(#fff,#1a1b20);--ink:light-dark(#15161a,#f3f2ee);--soft:light-dark(#5d5f66,#a9abb2);--line:light-dark(#e6e4df,#2a2c33);--acc:#ff5a36;--accd:light-dark(#d93d1b,#ff7a5c);--ill:light-dark(#fff,#2b2d34);--t-Tech:light-dark(#e7eeff,#1c2438);--t-Gaming:light-dark(#ece8ff,#251f3a);--t-Home:light-dark(#e4f4ea,#18291f);--t-Style:light-dark(#ffece5,#33201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:800;letter-spacing:-.02em}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:1px solid var(--line);background:var(--bg)}
+nav .w{display:flex;align-items:center;gap:20px;min-height:66px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:800;text-decoration:none;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--acc);display:block}
+nav ul{display:flex;gap:18px;list-style:none;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+nav ul a{text-decoration:none;font-weight:500;font-size:15px;color:var(--soft)}
+nav ul a:hover{color:var(--ink)}
+</style>
+<nav><div class="w">
+  <a class="logo" href="#"><i></i>Trend Drops</a>
+  <ul><li><a href="#shop" data-go="All">Shop all</a></li><li><a href="#shop" data-go="gift">Gift picks</a></li><li><a href="#shop" data-go="$">Under $25</a></li></ul>
+</div></nav>
+
+<style>
+.hero{background:var(--alt)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center;padding-top:48px;padding-bottom:48px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--accd);background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.hero h1{font-size:clamp(38px,5.6vw,60px);margin:18px 0 14px}
+.hero p{font-size:18px;color:var(--soft);max-width:30em;margin:0 0 26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none;border:1.5px solid var(--ink);background:none;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn.p:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:hover{border-color:var(--acc)}
+.top{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:14px;min-height:400px}
+.top a{display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;border-radius:22px;padding:16px;position:relative;overflow:hidden;transition:transform .2s}
+.top a:hover{transform:translateY(-3px)}
+.top a:first-child{grid-row:span 2}
+.top .art{flex:1;display:grid;place-items:center}
+.top .art svg{width:min(70%,220px);height:auto}
+.top a:not(:first-child) .art svg{width:min(55%,110px)}
+.top h3{font-size:17px}
+.top small{font-size:13px;font-weight:700;color:var(--soft)}
+.sk{border-radius:22px;background:var(--card);border:1px solid var(--line)}
+@media(max-width:820px){.hero .w{grid-template-columns:1fr}.top{min-height:330px}}
+</style>
+<header class="hero"><div class="w">
+  <div>
+    <span class="eyebrow"><i></i><span id="upd">Updated daily</span></span>
+    <h1>What everyone's buying this week</h1>
+    <p id="headline">The viral gifts, gadgets and gear blowing up on your feed, picked fresh every morning.</p>
+    <div class="btns"><a class="btn p" href="#shop">Shop the drop</a><a class="btn" href="#shop" data-go="gift">See gift picks</a></div>
+  </div>
+  <div class="top" id="top" aria-label="Top 3 this week"><div class="sk" style="grid-row:span 2"></div><div class="sk"></div><div class="sk"></div></div>
+</div></header>
+
+<style>
+.bar{border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+@media(min-width:900px){.bar{position:sticky;top:0}}
+.bar .w{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:14px;padding-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap;flex:1 1 300px;justify-content:flex-end}
+.tools input,.tools select{min-height:44px;font-size:16px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.tools input{flex:1 1 180px;max-width:280px}
+.sep{width:1px;height:28px;background:var(--line)}
+@media(max-width:600px){.sep{display:none}.tools{justify-content:stretch}.tools input{max-width:none}}
+</style>
+<section class="bar" id="shop"><div class="w">
+  <div class="chips" id="cats"></div>
+  <span class="sep"></span>
+  <div class="chips" id="prices"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search products" aria-label="Search products">
+    <select id="sort" aria-label="Sort"><option value="hot">Hottest first</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select>
+  </div>
+</div></section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-top:30px}
+.head h2{font-size:28px}
+.head span{color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px;padding-top:20px;padding-bottom:56px}
+.card{display:flex;flex-direction:column;gap:12px}
+.tile{aspect-ratio:4/3.4;border-radius:20px;display:grid;place-items:center;position:relative;overflow:hidden;transition:transform .2s}
+.card:hover .tile{transform:scale(1.015)}
+.tile svg{width:48%;height:auto}
+.tile img{width:100%;height:100%;object-fit:contain;background:#fff}
+.badge{position:absolute;top:12px;left:12px;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--card);color:var(--ink)}
+.badge.hot{background:var(--acc);color:#fff}
+.rk{position:absolute;top:12px;right:14px;font-weight:800;font-size:15px;color:var(--soft)}
+.meta{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;color:var(--soft)}
+.card h3{font-size:19px}
+.card p{margin:0;color:var(--soft);font-size:15px;flex:1}
+.buy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;border:1.5px solid var(--ink);font-weight:700;text-decoration:none;font-size:15px}
+.buy:hover{background:var(--ink);color:var(--bg)}
+.none{padding:40px 0;font-size:17px;color:var(--soft);grid-column:1/-1}
+</style>
+<main class="w">
+  <div class="head"><h2 id="title">All trending products</h2><span id="count"></span></div>
+  <div class="grid" id="grid"><p class="none">Loading today's drop…</p></div>
+</main>
+
+<style>
+.why{background:var(--alt)}
+.why .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px;padding-top:44px;padding-bottom:44px}
+.why b{display:block;font-size:18px;margin-bottom:6px}
+.why p{margin:0;color:var(--soft)}
+.why i{display:block;width:36px;height:4px;border-radius:2px;background:var(--acc);margin-bottom:14px}
+footer{padding:30px 0 44px;font-size:14px;color:var(--soft)}
+footer .logo{color:var(--ink);margin-bottom:10px}
+</style>
+<section class="why"><div class="w">
+  <div><i></i><b>Fresh every morning</b><p>We scan what's blowing up on TikTok, best-seller lists and gift guides, then swap in the new hits.</p></div>
+  <div><i></i><b>Only what's actually hot</b><p>When something fades, it drops off the list. No filler, no endless scrolling.</p></div>
+  <div><i></i><b>Buy where you already shop</b><p>Every pick links straight to Amazon, so checkout, shipping and returns work like you're used to.</p></div>
+</div></section>
+<footer><div class="w">
+  <div class="logo"><i></i>Trend Drops</div>
+  <p>As an Amazon Associate I earn from qualifying purchases. Price ranges are approximate and change often, so check the current price on Amazon before you buy.</p>
+</div></footer>
+
+<script>
+{
+const S='stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',F='fill="var(--ill)"',A='fill="var(--acc)"';
+const art={
+bottle:`<rect x="38" y="34" width="44" height="76" rx="14" ${F} ${S}/><rect x="45" y="16" width="30" height="20" rx="7" ${A} ${S}/><path d="M75 22c12 0 12 16 0 16" fill="none" ${S}/><path d="M38 62h44" ${S}/>`,
+cup:`<path d="M34 32h52l-7 76H41z" ${F} ${S}/><rect x="30" y="22" width="60" height="12" rx="5" ${A} ${S}/><path d="M66 22l6-16" ${S}/><path d="M85 44c16 0 16 30 -2 30" fill="none" ${S}/>`,
+camera:`<rect x="70" y="26" width="22" height="12" rx="4" ${F} ${S}/><rect x="14" y="36" width="92" height="60" rx="14" ${F} ${S}/><circle cx="60" cy="66" r="21" ${A} ${S}/><circle cx="60" cy="66" r="10" ${F} ${S}/><rect x="24" y="45" width="14" height="9" rx="3" ${S} fill="none"/>`,
+phone:`<rect x="36" y="8" width="48" height="104" rx="12" ${F} ${S}/><rect x="43" y="17" width="34" height="46" rx="4" ${A} ${S}/>${[0,1,2].map(r=>[0,1,2,3].map(c=>`<circle cx="${47+c*8.7}" cy="${76+r*10}" r="2.6" fill="currentColor"/>`).join('')).join('')}`,
+mouse:`<rect x="36" y="12" width="48" height="96" rx="24" ${F} ${S}/><path d="M60 12v34M36 46h48" ${S}/><rect x="55" y="22" width="10" height="16" rx="5" ${A} ${S}/><path d="M36 58l-5 0v18l5 0" ${S} fill="none"/>`,
+headset:`<path d="M26 70a34 34 0 0 1 68 0" fill="none" ${S}/><rect x="16" y="60" width="24" height="38" rx="10" ${A} ${S}/><rect x="80" y="60" width="24" height="38" rx="10" ${A} ${S}/><path d="M28 98c0 12 14 14 24 12" fill="none" ${S}/><circle cx="54" cy="110" r="4" fill="currentColor"/>`,
+controller:`<path d="M24 38h72c10 0 15 32 10 44-3 8-13 8-18 1l-8-10H40l-8 10c-5 7-15 7-18-1-5-12 0-44 10-44z" ${F} ${S}/><path d="M34 52v14M27 59h14" ${S}/><circle cx="82" cy="53" r="4" ${A} ${S}/><circle cx="90" cy="63" r="4" ${A} ${S}/><circle cx="52" cy="70" r="6" fill="none" ${S}/><circle cx="70" cy="70" r="6" fill="none" ${S}/>`,
+fan:`<circle cx="60" cy="50" r="38" ${F} ${S}/><path d="M60 50c-4-14 2-26 12-28 6 10 0 22-12 28zM60 50c14-4 26 2 28 12-10 6-22 0-28-12zM60 50c-10 10-24 10-30 2 4-10 18-12 30-2z" ${A} ${S}/><circle cx="60" cy="50" r="6" ${F} ${S}/><path d="M60 88v14M42 108h36" ${S}/>`,
+jar:`<rect x="30" y="30" width="60" height="20" rx="7" ${A} ${S}/><rect x="24" y="48" width="72" height="56" rx="16" ${F} ${S}/><rect x="40" y="64" width="40" height="22" rx="5" fill="none" ${S}/>`,
+dryer:`<rect x="70" y="36" width="38" height="26" rx="8" ${F} ${S}/><circle cx="50" cy="49" r="30" ${F} ${S}/><circle cx="50" cy="49" r="14" ${A} ${S}/><rect x="40" y="76" width="20" height="38" rx="9" ${F} ${S}/>`,
+toy:`<rect x="22" y="52" width="76" height="56" rx="8" ${F} ${S}/><rect x="16" y="38" width="88" height="18" rx="6" ${A} ${S}/><path d="M60 38v70" ${S}/><path d="M60 38c-10-22-30-12-16 0M60 38c10-22 30-12 16 0" fill="none" ${S}/>`,
+appliance:`<rect x="38" y="20" width="44" height="52" rx="8" ${F} ${S}/><path d="M38 34h44" ${S}/><rect x="26" y="68" width="68" height="40" rx="12" ${A} ${S}/><circle cx="60" cy="88" r="7" ${F} ${S}/>`,
+apparel:`<path d="M40 14l10 8h20l10-8 14 10v84H26V24z" ${F} ${S}/><path d="M50 22c0 14 20 14 20 0" fill="none" ${S}/><rect x="36" y="56" width="48" height="22" rx="5" ${A} ${S}/>`
+};
+const svg=k=>`<svg viewBox="0 0 120 120" aria-hidden="true">${art[k]||art.toy}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cats=['All','Tech','Gaming','Home','Style'],catName={All:'All',Tech:'Tech',Gaming:'Gaming',Home:'Home',Style:'Style & beauty'};
+const prices=['any','$','$$','$$$'],priceName={any:'Any price',$:'Under $25',$$:'$25–$100',$$$:'$100+'};
+let data={items:[],tag:''},cat='All',price='any',gift=false,term='',sort='hot';
+const $=id=>document.getElementById(id);
+const link=it=>'https://www.amazon.com/s?k='+encodeURIComponent(it.q||it.name)+(data.tag?'&tag='+encodeURIComponent(data.tag):'');
+const tint=c=>`var(--t-${cats.includes(c)?c:'Home'})`;
+const pic=it=>it.img?`<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">`:svg(it.kind);
+function chips(){
+  $('cats').innerHTML=cats.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===cat&&!gift}">${catName[c]}</button>`).join('')+`<button type="button" data-g="1" aria-pressed="${gift}">Gift picks</button>`;
+  $('prices').innerHTML=prices.map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===price}">${priceName[p]}</button>`).join('');
+}
+function draw(){
+  const t=term.toLowerCase();
+  let list=data.items.map((it,i)=>({...it,r:i+1})).filter(it=>(gift?it.badge==='Gift pick':cat==='All'||it.cat===cat)&&(price==='any'||it.tier===price)&&(!t||(it.name+' '+it.why+' '+it.cat).toLowerCase().includes(t)));
+  if(sort!=='hot')list.sort((a,b)=>(sort==='lo'?1:-1)*((a.tier||'').length-(b.tier||'').length)||a.r-b.r);
+  $('title').textContent=gift?'Gift picks':cat==='All'?'All trending products':catName[cat];
+  $('count').textContent=list.length+(list.length===1?' product':' products');
+  $('grid').innerHTML=list.length?list.map(it=>`<article class="card"><a class="tile" href="${esc(link(it))}" target="_blank" rel="noopener sponsored" style="background:${tint(it.cat)}" aria-label="${esc(it.name)} on Amazon">${it.badge?`<span class="badge${/viral|best/i.test(it.badge)?' hot':''}">${esc(it.badge)}</span>`:''}<span class="rk">#${it.r}</span>${pic(it)}</a><div class="meta"><span>${esc(catName[it.cat]||it.cat)}</span><span>${esc(priceName[it.tier]||'')}</span></div><h3>${esc(it.name)}</h3><p>${esc(it.why)}</p><a class="buy" href="${esc(link(it))}" target="_blank" rel="noopener sponsored">View on Amazon</a></article>`).join(''):'<p class="none">Nothing matches that combo. Try a different filter.</p>';
+}
+function top(){
+  $('top').innerHTML=data.items.slice(0,3).map((it,i)=>`<a href="${esc(link(it))}" target="_blank" rel="noopener sponsored" style="background:${tint(it.cat)}"><small>#${i+1} this week</small><div class="art">${pic(it)}</div><h3>${esc(it.name)}</h3></a>`).join('');
+}
+function go(v){if(v==='gift'){gift=true;cat='All'}else if(v==='$'){price='$';gift=false}else{gift=false;cat='All';price='any'}chips();draw()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){gift=!gift}else{cat=b.dataset.c;gift=false}chips();draw()});
+$('prices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;price=b.dataset.p;chips();draw()});
+$('q').addEventListener('input',e=>{term=e.target.value;draw()});
+$('sort').addEventListener('change',e=>{sort=e.target.value;draw()});
+chips();
+fetch('products.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+  data=d||data;
+  if(d.headline)$('headline').textContent=d.headline;
+  if(d.updated){const p=d.updated.split('-').map(Number);$('upd').textContent='Updated '+new Date(p[0],p[1]-1,p[2]).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}
+  top();draw();
+}).catch(()=>{$('grid').innerHTML='<p class="none">Couldn\'t load today\'s drop. Refresh to try again.</p>'});
+}
+</script>
+</body>
+</html>
