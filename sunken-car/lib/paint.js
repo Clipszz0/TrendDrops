@@ -1,0 +1,238 @@
+// Canvas-painted textures: skin with brush strokes, pores, plum pools and drawn wrinkles;
+// iris fibres; cornea window reflection; veined sclera; soft sprites. All seeded.
+import * as THREE from 'three';
+import { mulberry32 } from './rng.js';
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+function toTex(c) {
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+// Same almond top arc as lib/face.js, duplicated here so painting stays dependency-free.
+const topArc = (x) => 0.62 * Math.pow(Math.max(0, 1 - (x / 1.25) ** 2), 0.6);
+
+// Skin plane of size SKW x SKH world units. Canvas y runs top-down, texture v runs bottom-up.
+export function skinTexture(seed, SKW, SKH, S = 1024) {
+  const rnd = mulberry32(seed);
+  const c = makeCanvas(S, S);
+  const g = c.getContext('2d');
+  const P = (x, y) => [((x / SKW) + 0.5) * S, (1 - ((y / SKH) + 0.5)) * S];
+
+  const grad = g.createLinearGradient(0, 0, 0, S);
+  grad.addColorStop(0, '#d69b7c');
+  grad.addColorStop(0.5, '#c88a6b');
+  grad.addColorStop(1, '#a8705c');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, S, S);
+
+  // Brush strokes: curved, low alpha, warm and plum variants.
+  const tones = ['#ebb596', '#b8735a', '#d99a7c', '#9c5e52', '#f2c7a8', '#c4806a'];
+  g.lineCap = 'round';
+  for (let i = 0; i < 1600; i++) {
+    const x = rnd() * S, y = rnd() * S;
+    const a = rnd() * Math.PI * 2, L = 20 + rnd() * 110, bend = (rnd() - 0.5) * 0.8;
+    g.strokeStyle = tones[(rnd() * tones.length) | 0];
+    g.globalAlpha = 0.04 + rnd() * 0.08;
+    g.lineWidth = 1.5 + rnd() * 6;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a + bend) * L * 0.5, y + Math.sin(a + bend) * L * 0.5,
+      x + Math.cos(a) * L, y + Math.sin(a) * L);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+
+  // Plum shadow pools: edges and under-eye bags.
+  const pool = (x, y, r, alpha) => {
+    const [px, py] = P(x, y);
+    const rr = (r / SKW) * S;
+    const rg = g.createRadialGradient(px, py, 0, px, py, rr);
+    rg.addColorStop(0, `rgba(88,36,82,${alpha})`);
+    rg.addColorStop(1, 'rgba(88,36,82,0)');
+    g.fillStyle = rg;
+    g.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+  };
+  pool(-3.2, -3.0, 3.2, 0.55);
+  pool(3.0, -2.6, 3.0, 0.5);
+  pool(-3.0, 3.2, 2.6, 0.35);
+  pool(-0.6, -0.95, 0.55, 0.38);
+  pool(0.6, -0.95, 0.55, 0.38);
+
+  // Pores.
+  for (let i = 0; i < 2600; i++) {
+    const [px, py] = P((rnd() - 0.5) * SKW, (rnd() - 0.5) * SKH);
+    g.fillStyle = `rgba(90,40,60,${0.03 + rnd() * 0.05})`;
+    g.beginPath();
+    g.arc(px, py, 0.8 + rnd() * 1.4, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  const line = (pts, color, width, alpha, blur = 2) => {
+    g.save();
+    g.filter = `blur(${blur}px)`;
+    g.strokeStyle = color;
+    g.globalAlpha = alpha;
+    g.lineWidth = width;
+    g.lineCap = 'round';
+    g.beginPath();
+    pts.forEach(([x, y], i) => {
+      const [px, py] = P(x, y);
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    });
+    g.stroke();
+    g.restore();
+  };
+
+  // Upper-lid crease, following the almond.
+  const crease = [];
+  for (let x = -1.25; x <= 1.25; x += 0.08) crease.push([x, topArc(x) + 0.34 + 0.05 * x * x]);
+  line(crease, 'rgba(78,30,62,1)', 7, 0.6, 2);
+
+  // Crow's feet.
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 3; k++) {
+      const y0 = 0.05 + k * 0.1;
+      line([[side * 1.3, y0], [side * 1.6, y0 + 0.05 * (k - 1)]], 'rgba(80,32,64,1)', 3, 0.5, 1);
+    }
+  }
+
+  // Forehead lines (shock).
+  for (let k = 0; k < 2; k++) {
+    const pts = [];
+    for (let x = -1.1; x <= 1.1; x += 0.1) pts.push([x, 1.45 + k * 0.14 + 0.02 * Math.sin(x * 9 + k)]);
+    line(pts, 'rgba(96,40,72,1)', 4, 0.35, 2);
+  }
+
+  return toTex(c);
+}
+
+// Iris disc. Canvas full square = projected radius 0.55 (planarUV scale 1.1).
+export function irisTexture(seed, S = 512) {
+  const rnd = mulberry32(seed + 101);
+  const c = makeCanvas(S, S);
+  const g = c.getContext('2d');
+  const cx = S / 2, cy = S / 2, R = S / 2;
+
+  const grad = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+  grad.addColorStop(0, '#06050a');
+  grad.addColorStop(0.2, '#0d0c16');
+  grad.addColorStop(0.32, '#4f7090');
+  grad.addColorStop(0.62, '#8aa9bf');
+  grad.addColorStop(0.85, '#3a5068');
+  grad.addColorStop(0.95, '#1b2436');
+  grad.addColorStop(1, '#120e1a');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, S, S);
+
+  const fibres = ['#c9dbe8', '#2b3f58', '#b7a06a', '#6f93ae'];
+  for (let i = 0; i < 900; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r0 = R * (0.24 + rnd() * 0.1), r1 = R * (0.5 + rnd() * 0.42);
+    g.strokeStyle = fibres[(rnd() * fibres.length) | 0];
+    g.globalAlpha = 0.15 + rnd() * 0.3;
+    g.lineWidth = 1 + rnd() * 1.5;
+    g.beginPath();
+    g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+    g.lineTo(cx + Math.cos(a + 0.03) * r1, cy + Math.sin(a + 0.03) * r1);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+
+  g.strokeStyle = 'rgba(14,10,22,0.95)';
+  g.lineWidth = S * 0.05;
+  g.beginPath();
+  g.arc(cx, cy, R * 0.94, 0, Math.PI * 2);
+  g.stroke();
+
+  return toTex(c);
+}
+
+// Cornea: window reflection with mullions, sitting upper-left of the pupil.
+export function corneaTexture(S = 512) {
+  const c = makeCanvas(S, S);
+  const g = c.getContext('2d');
+  const x0 = 0.14 * S, x1 = 0.36 * S, y0 = 0.12 * S, y1 = 0.34 * S;
+
+  g.shadowColor = 'rgba(220,240,255,0.9)';
+  g.shadowBlur = 16;
+  g.fillStyle = 'rgba(232,246,255,0.92)';
+  g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  g.shadowBlur = 0;
+
+  g.fillStyle = 'rgba(20,34,52,0.8)';
+  const bw = 0.014 * S;
+  g.fillRect((x0 + x1) / 2 - bw / 2, y0, bw, y1 - y0);
+  g.fillRect(x0, (y0 + y1) / 2 - bw / 2, x1 - x0, bw);
+
+  // Soft outer glow fades edges into the iris.
+  g.strokeStyle = 'rgba(200,230,255,0.35)';
+  g.lineWidth = 6;
+  g.strokeRect(x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8);
+
+  return toTex(c);
+}
+
+// Sclera with fine red veins gathered around the front of the eye (sphere u ~ 0.25).
+export function scleraTexture(seed, S = 512) {
+  const rnd = mulberry32(seed + 303);
+  const c = makeCanvas(S, S);
+  const g = c.getContext('2d');
+
+  const grad = g.createLinearGradient(0, 0, 0, S);
+  grad.addColorStop(0, '#bfb5c6');
+  grad.addColorStop(0.5, '#efe9f1');
+  grad.addColorStop(1, '#bfb5c6');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, S, S);
+
+  for (let i = 0; i < 110; i++) {
+    let x = (0.25 + (rnd() - 0.5) * 0.22) * S;
+    let y = (0.5 + (rnd() - 0.5) * 0.4) * S;
+    let a = (rnd() - 0.5) * 1.2;
+    g.strokeStyle = `rgba(186,60,86,${0.25 + rnd() * 0.2})`;
+    g.lineWidth = 0.8 + rnd() * 1.2;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let s = 0; s < 6; s++) {
+      a += (rnd() - 0.5) * 0.5;
+      x += Math.cos(a) * S * 0.012;
+      y += Math.sin(a) * S * 0.012;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  return toTex(c);
+}
+
+export function softDotTexture(S = 64) {
+  const c = makeCanvas(S, S);
+  const g = c.getContext('2d');
+  const rg = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  rg.addColorStop(0, 'rgba(255,255,255,1)');
+  rg.addColorStop(0.4, 'rgba(255,255,255,0.5)');
+  rg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, S, S);
+  return toTex(c);
+}
+
+export function shaftTexture(W = 256, H = 512) {
+  const c = makeCanvas(W, H);
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, 'rgba(200,230,255,0)');
+  grad.addColorStop(0.5, 'rgba(200,230,255,0.9)');
+  grad.addColorStop(1, 'rgba(200,230,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+  return toTex(c);
+}

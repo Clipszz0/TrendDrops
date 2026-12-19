@@ -1,0 +1,173 @@
+// Shared eye-and-lid rig factory. Skin plane with an almond opening, a sphere eyeball with
+// painted iris and cornea reflection, a moving upper lid that casts shadow, lashes and a brow.
+import * as THREE from 'three';
+import { toonMat, outlineMat } from './materials.js';
+import { taperedTube, planarUV } from './geom.js';
+import { skinTexture, irisTexture, corneaTexture, scleraTexture } from './paint.js';
+
+export const SKIN_W = 7;
+export const SKIN_H = 9;
+const HW = 1.25;          // half-width of the eye opening
+const TOP_H = 0.62;       // upper lid margin height at centre
+const BOT_H = -0.55;      // lower lid margin height at centre
+
+export function arcAt(x, k) {
+  return k * Math.pow(Math.max(0, 1 - (x / HW) ** 2), 0.6);
+}
+
+// Lid margin height at x. open=1 is fully open (upper margin), open=0 closed (lower margin).
+function lidEdge(x, open) {
+  return arcAt(x, BOT_H) * (1 - open) + arcAt(x, TOP_H) * open;
+}
+
+export function createEyeRig({ seed = 7, eyeRamp = 'blue', skinRamp = 'plum' } = {}) {
+  const root = new THREE.Group();
+  const skinMat = toonMat('#ffffff', skinRamp, { map: skinTexture(seed, SKIN_W, SKIN_H) });
+
+  // Dark socket behind everything, so the opening never shows empty background.
+  const socket = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), toonMat('#2a1a2e', 'plum'));
+  socket.position.z = -0.7;
+  root.add(socket);
+
+  // Skin plane with an almond hole.
+  const shape = new THREE.Shape();
+  shape.moveTo(-SKIN_W / 2, -SKIN_H / 2);
+  shape.lineTo(SKIN_W / 2, -SKIN_H / 2);
+  shape.lineTo(SKIN_W / 2, SKIN_H / 2);
+  shape.lineTo(-SKIN_W / 2, SKIN_H / 2);
+  shape.closePath();
+  const hole = new THREE.Path();
+  const N = 90;
+  hole.moveTo(-HW, 0);
+  for (let i = 1; i <= N; i++) {
+    const x = -HW + (2 * HW * i) / N;
+    hole.lineTo(x, arcAt(x, TOP_H));
+  }
+  for (let i = N; i >= 0; i--) {
+    const x = -HW + (2 * HW * i) / N;
+    hole.lineTo(x, arcAt(x, BOT_H));
+  }
+  shape.holes.push(hole);
+  const skin = new THREE.Mesh(planarUV(new THREE.ShapeGeometry(shape), SKIN_W, SKIN_H), skinMat);
+  skin.position.z = 0.95;
+  skin.receiveShadow = true;
+  root.add(skin);
+
+  // Eyeball, iris cap, pupil and cornea. These rotate together for the look.
+  const eye = new THREE.Group();
+  root.add(eye);
+
+  const sclera = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 96, 64),
+    toonMat('#ffffff', eyeRamp, { map: scleraTexture(seed) }),
+  );
+  sclera.receiveShadow = true;
+  eye.add(sclera);
+  eye.add(new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), outlineMat('#1b1224', 0.035)));
+
+  // Iris: a disc cap at the sphere's front pole (rotateX moves the pole from +y to +z).
+  const irisGeo = planarUV(
+    new THREE.SphereGeometry(1.012, 72, 24, 0, Math.PI * 2, 0, 0.55).rotateX(Math.PI / 2),
+    1.1,
+  );
+  const iris = new THREE.Mesh(irisGeo, toonMat('#ffffff', eyeRamp, { map: irisTexture(seed) }));
+  iris.receiveShadow = true;
+  eye.add(iris);
+
+  const pupil = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: '#07050c' }));
+  pupil.position.z = 1.03;
+  eye.add(pupil);
+
+  const cornea = new THREE.Mesh(
+    planarUV(new THREE.SphereGeometry(1.02, 72, 24, 0, Math.PI * 2, 0, 0.6).rotateX(Math.PI / 2), 1.1),
+    new THREE.MeshBasicMaterial({ map: corneaTexture(), transparent: true, depthWrite: false }),
+  );
+  cornea.renderOrder = 2;
+  eye.add(cornea);
+
+  // Upper lid: a skin shape whose bottom edge follows the open/closed margin.
+  const lid = new THREE.Mesh(new THREE.BufferGeometry(), skinMat);
+  lid.castShadow = true;
+  lid.receiveShadow = true;
+  lid.position.z = 1.03;
+  root.add(lid);
+
+  const edgeMat = toonMat('#2a1626', skinRamp, { side: THREE.DoubleSide });
+  const edge = new THREE.Mesh(new THREE.BufferGeometry(), edgeMat);
+  root.add(edge);
+
+  const lowerEdge = new THREE.Mesh(
+    taperedTube(
+      Array.from({ length: 65 }, (_, i) => {
+        const x = -HW + (2 * HW * i) / 64;
+        return new THREE.Vector3(x, arcAt(x, BOT_H), 1.0);
+      }),
+      0.024, 0.02, 8,
+    ),
+    edgeMat,
+  );
+  root.add(lowerEdge);
+
+  const lashes = new THREE.Group();
+  root.add(lashes);
+  const lashMat = toonMat('#2a1626', skinRamp, { side: THREE.DoubleSide });
+
+  const brow = new THREE.Mesh(new THREE.BufferGeometry(), toonMat('#3d2330', skinRamp, { side: THREE.DoubleSide }));
+  root.add(brow);
+
+  const setGeo = (mesh, geo) => {
+    mesh.geometry.dispose();
+    mesh.geometry = geo;
+  };
+
+  function lidGeometry(open) {
+    const s = new THREE.Shape();
+    s.moveTo(-2.6, 2.6);
+    s.lineTo(2.6, 2.6);
+    const M = 160;
+    for (let i = 0; i <= M; i++) {
+      const x = 2.6 - (5.2 * i) / M;
+      s.lineTo(x, lidEdge(x, open));
+    }
+    s.closePath();
+    return planarUV(new THREE.ShapeGeometry(s), SKIN_W, SKIN_H);
+  }
+
+  // params: open 0..1, shock 0..1 (brow raise, lash spread), pupilR, look [yaw, pitch], glint offset.
+  function update({ open = 1, shock = 0, pupilR = 0.2, look = [0, 0], glint = 0 } = {}) {
+    setGeo(lid, lidGeometry(open));
+
+    const edgePts = [];
+    for (let i = 0; i <= 64; i++) {
+      const x = -HW + (2 * HW * i) / 64;
+      edgePts.push(new THREE.Vector3(x, lidEdge(x, open), 1.045));
+    }
+    setGeo(edge, taperedTube(edgePts, 0.035, 0.03, 8));
+
+    for (const m of lashes.children) m.geometry.dispose();
+    lashes.clear();
+    lashes.visible = open > 0.3;
+    for (const x of [-0.86, -0.6, -0.32, -0.04, 0.24, 0.52, 0.8]) {
+      const y = lidEdge(x, open);
+      const side = x < 0 ? -1 : 1;
+      const p0 = new THREE.Vector3(x, y - 0.01, 1.05);
+      const p1 = new THREE.Vector3(x + 0.04 * side, y + 0.1, 1.07);
+      const p2 = new THREE.Vector3(x + (0.1 + 0.05 * shock) * side, y + 0.2 + 0.05 * shock, 1.08);
+      lashes.add(new THREE.Mesh(taperedTube([p0, p1, p2], 0.032, 0.004, 6), lashMat));
+    }
+
+    const BY = 1.02 + 0.12 * shock;
+    const bp = [];
+    for (let i = 0; i <= 24; i++) {
+      const x = -1.05 + (2.1 * i) / 24;
+      bp.push(new THREE.Vector3(x, BY + 0.14 * (1 - (x / 1.05) ** 2), 1.04));
+    }
+    setGeo(brow, taperedTube(bp, 0.05, 0.015, 8));
+
+    pupil.scale.setScalar(pupilR);
+    eye.rotation.set(look[1], look[0], 0);
+    cornea.position.x = glint;
+  }
+
+  return { root, update };
+}
