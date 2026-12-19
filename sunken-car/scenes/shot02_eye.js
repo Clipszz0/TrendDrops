@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createEyeRig } from '../lib/face.js';
 import { seg, lerp, easeInOut, easeOutBack, mulberry32 } from '../lib/rng.js';
-import { softDotTexture, shaftTexture, causticTexture, grainTexture } from '../lib/paint.js';
+import { softDotTexture, shaftTexture, causticTexture, grainTexture, surfaceTexture } from '../lib/paint.js';
 
 export function build(W = 1080, H = 1920) {
   const scene = new THREE.Scene();
@@ -78,6 +78,39 @@ export function build(W = 1080, H = 1920) {
   causticMesh.position.set(0, 0, 3.0);
   scene.add(causticMesh);
 
+  // Surface light: a band of wavy light at the top of frame, where the water surface is.
+  const surface = surfaceTexture(9);
+  const surfaceMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.0, 0.5),
+    new THREE.MeshBasicMaterial({
+      map: surface, transparent: true, opacity: 0.2,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    }),
+  );
+  // Depth 1.8 from the origin puts it inside the frame's top edge (visible half-height ~1.6 there).
+  surfaceMesh.position.set(0, 1.35, 1.8);
+  scene.add(surfaceMesh);
+
+  // Bubbles rising past the subject: seeded start points, each drifting up on a clock-free loop.
+  const rb = mulberry32(21);
+  const NB = 46;
+  const bubbleBase = new Float32Array(NB * 3);
+  for (let i = 0; i < NB; i++) {
+    bubbleBase[i * 3] = (rb() - 0.5) * 3.2;
+    bubbleBase[i * 3 + 1] = rb();              // 0..1 along the rise
+    bubbleBase[i * 3 + 2] = 2.4 + rb() * 3.2;
+  }
+  const bubbleGeo = new THREE.BufferGeometry();
+  bubbleGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NB * 3), 3));
+  const bubbles = new THREE.Points(
+    bubbleGeo,
+    new THREE.PointsMaterial({
+      size: 0.09, map: softDotTexture(), color: '#eaf6ff', transparent: true,
+      opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending,
+    }),
+  );
+  scene.add(bubbles);
+
   // Film grain overlay, redrawn in place each frame (offset only, no per-frame texture upload).
   const grain = grainTexture(3);
   grain.repeat.set(4, 6);
@@ -106,6 +139,19 @@ export function build(W = 1080, H = 1920) {
 
     // Caustics drift slowly; grain jumps per frame (24 fps), deterministic from t.
     caustic.offset.set(t * 0.02, -t * 0.035);
+    surface.offset.set(t * 0.06, 0);
+
+    const bp = bubbleGeo.attributes.position;
+    for (let i = 0; i < NB; i++) {
+      const rise = (bubbleBase[i * 3 + 1] + t * 0.12) % 1;
+      bp.setXYZ(
+        i,
+        bubbleBase[i * 3] + 0.06 * Math.sin(t * 1.4 + i),
+        -1.8 + rise * 3.8,
+        bubbleBase[i * 3 + 2],
+      );
+    }
+    bp.needsUpdate = true;
     const frame = Math.floor(t * 24);
     grain.offset.set((frame * 0.137) % 1, (frame * 0.291) % 1);
 

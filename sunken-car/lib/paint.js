@@ -353,3 +353,29 @@ export function grainTexture(seed, S = 256) {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }
+
+// Surface light: bright wavy lines on transparent, tiled horizontally so it can scroll.
+export function surfaceTexture(seed, W = 512, H = 128) {
+  const rnd = mulberry32(seed + 1313);
+  const c = makeCanvas(W, H);
+  const g = c.getContext('2d');
+  g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const y0 = (i + 0.5) * (H / 9) + (rnd() - 0.5) * 6;
+    const amp = 3 + rnd() * 5, freq = (2 + Math.floor(rnd() * 3)) * Math.PI * 2 / W;
+    const ph = rnd() * Math.PI * 2;
+    g.strokeStyle = `rgba(210,235,255,${0.35 + rnd() * 0.4})`;
+    g.lineWidth = 1.5 + rnd() * 2.5;
+    for (const ox of [-W, 0, W]) {
+      g.beginPath();
+      for (let x = 0; x <= W; x += 4) {
+        const y = y0 + Math.sin(x * freq + ph) * amp;
+        if (x === 0) g.moveTo(x + ox, y); else g.lineTo(x + ox, y);
+      }
+      g.stroke();
+    }
+  }
+  const tex = toTex(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
