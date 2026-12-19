@@ -66,6 +66,21 @@ export function skinTexture(seed, SKW, SKH, S = 1024) {
   pool(-3.0, 3.2, 2.6, 0.35);
   pool(-0.6, -0.95, 0.55, 0.38);
   pool(0.6, -0.95, 0.55, 0.38);
+  // Warm sun-side highlight on the brow ridge, so the form reads as lit from above-right.
+  {
+    const [hx, hy] = P(0.5, 1.3);
+    const hr = (0.7 / SKW) * S;
+    const hg = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
+    hg.addColorStop(0, 'rgba(255,205,160,0.35)');
+    hg.addColorStop(1, 'rgba(255,205,160,0)');
+    g.fillStyle = hg;
+    g.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
+  }
+  // Socket shading: brow ridge and temples, where the form turns away from the key.
+  pool(-0.9, 1.05, 0.7, 0.3);
+  pool(0.9, 1.05, 0.7, 0.3);
+  pool(-1.5, 0.1, 0.6, 0.32);
+  pool(1.5, 0.1, 0.6, 0.32);
 
   // Pores.
   for (let i = 0; i < 2600; i++) {
@@ -160,23 +175,45 @@ export function irisTexture(seed, S = 512) {
 export function corneaTexture(S = 512) {
   const c = makeCanvas(S, S);
   const g = c.getContext('2d');
-  const x0 = 0.14 * S, x1 = 0.36 * S, y0 = 0.12 * S, y1 = 0.34 * S;
+  const x0 = 0.15 * S, x1 = 0.36 * S, y0 = 0.12 * S, y1 = 0.3 * S, r = 0.03 * S;
 
-  g.shadowColor = 'rgba(220,240,255,0.9)';
-  g.shadowBlur = 16;
-  g.fillStyle = 'rgba(232,246,255,0.92)';
-  g.fillRect(x0, y0, x1 - x0, y1 - y0);
-  g.shadowBlur = 0;
+  const rounded = (x, y, w, h, rad) => {
+    g.beginPath();
+    g.moveTo(x + rad, y);
+    g.arcTo(x + w, y, x + w, y + h, rad);
+    g.arcTo(x + w, y + h, x, y + h, rad);
+    g.arcTo(x, y + h, x, y, rad);
+    g.arcTo(x, y, x + w, y, rad);
+    g.closePath();
+  };
 
-  g.fillStyle = 'rgba(20,34,52,0.8)';
-  const bw = 0.014 * S;
-  g.fillRect((x0 + x1) / 2 - bw / 2, y0, bw, y1 - y0);
-  g.fillRect(x0, (y0 + y1) / 2 - bw / 2, x1 - x0, bw);
+  // Window pane: soft gradient, rounded corners, feathered edge.
+  g.save();
+  g.filter = 'blur(1.5px)';
+  const grad = g.createLinearGradient(x0, y0, x1, y1);
+  grad.addColorStop(0, 'rgba(240,250,255,0.95)');
+  grad.addColorStop(1, 'rgba(190,220,240,0.7)');
+  g.fillStyle = grad;
+  rounded(x0, y0, x1 - x0, y1 - y0, r);
+  g.fill();
+  g.restore();
 
-  // Soft outer glow fades edges into the iris.
-  g.strokeStyle = 'rgba(200,230,255,0.35)';
-  g.lineWidth = 6;
-  g.strokeRect(x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8);
+  // One off-centre mullion, so it reads as a window pane rather than an icon.
+  g.save();
+  g.filter = 'blur(0.8px)';
+  g.fillStyle = 'rgba(20,34,52,0.6)';
+  const bw = 0.012 * S;
+  g.fillRect(x0 + 0.42 * (x1 - x0), y0 + r, bw, y1 - y0 - 2 * r);
+  g.restore();
+
+  // Small secondary glint lower-right of the window.
+  g.save();
+  g.filter = 'blur(2px)';
+  g.fillStyle = 'rgba(255,255,255,0.7)';
+  g.beginPath();
+  g.ellipse(0.31 * S, 0.33 * S, 0.012 * S, 0.006 * S, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
 
   return toTex(c);
 }
@@ -193,6 +230,14 @@ export function scleraTexture(seed, S = 512) {
   grad.addColorStop(1, '#bfb5c6');
   g.fillStyle = grad;
   g.fillRect(0, 0, S, S);
+
+  // Lid shadow band: the upper lid covers the top of the front of the eye, so darken above the equator.
+  const shadow = g.createLinearGradient(0, 0.22 * S, 0, 0.5 * S);
+  shadow.addColorStop(0, 'rgba(70,30,70,0)');
+  shadow.addColorStop(0.45, 'rgba(70,30,70,0.6)');
+  shadow.addColorStop(1, 'rgba(70,30,70,0)');
+  g.fillStyle = shadow;
+  g.fillRect(0, 0.22 * S, S, 0.28 * S);
 
   for (let i = 0; i < 110; i++) {
     let x = (0.25 + (rnd() - 0.5) * 0.22) * S;

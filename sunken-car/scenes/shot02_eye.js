@@ -14,8 +14,8 @@ export function build(W = 1080, H = 1920) {
   camera.lookAt(0, 0.1, 0);
 
   // Cold scene: steel-blue hemisphere fill, cool key from the surface side, warm rim from behind.
-  scene.add(new THREE.HemisphereLight('#9dbfe0', '#2a1f3a', 1.1));
-  const key = new THREE.DirectionalLight('#dbe9ff', 2.2);
+  scene.add(new THREE.HemisphereLight('#9dbfe0', '#2a1f3a', 0.55));
+  const key = new THREE.DirectionalLight('#dbe9ff', 1.7);
   key.position.set(-4, 5, 6);
   key.target.position.set(0, 0, 0);
   key.castShadow = true;
@@ -25,8 +25,9 @@ export function build(W = 1080, H = 1920) {
   key.shadow.bias = -0.0008;
   scene.add(key, key.target);
 
-  const rim = new THREE.DirectionalLight('#ffb27a', 0.9);
-  rim.position.set(4, 1, -3);
+  // Warm sun-side rim from the right, so the eye and lid edge get a warm edge light.
+  const rim = new THREE.DirectionalLight('#ffb27a', 1.3);
+  rim.position.set(5, 0.6, 1.5);
   scene.add(rim);
 
   const rig = createEyeRig({ seed: 7, eyeRamp: 'blue', skinRamp: 'plum' });
@@ -56,7 +57,7 @@ export function build(W = 1080, H = 1920) {
   const shaft = new THREE.Mesh(
     new THREE.PlaneGeometry(2.4, 12),
     new THREE.MeshBasicMaterial({
-      map: shaftTexture(), transparent: true, opacity: 0.2,
+      map: shaftTexture(), transparent: true, opacity: 0.32,
       depthWrite: false, blending: THREE.AdditiveBlending,
     }),
   );

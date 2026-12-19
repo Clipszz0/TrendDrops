@@ -74,7 +74,7 @@ export function createEyeRig({ seed = 7, eyeRamp = 'blue', skinRamp = 'plum' } =
   iris.receiveShadow = true;
   eye.add(iris);
 
-  const pupil = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: '#07050c' }));
+  const pupil = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: '#1a0f1e' }));
   pupil.position.z = 1.03;
   eye.add(pupil);
 
@@ -147,22 +147,30 @@ export function createEyeRig({ seed = 7, eyeRamp = 'blue', skinRamp = 'plum' } =
     for (const m of lashes.children) m.geometry.dispose();
     lashes.clear();
     lashes.visible = open > 0.3;
-    for (const x of [-0.86, -0.6, -0.32, -0.04, 0.24, 0.52, 0.8]) {
+    // Lashes: uneven lengths, curving outward and down at the tips, not a regular fan.
+    const LASH_X = [-0.92, -0.74, -0.56, -0.38, -0.2, -0.02, 0.16, 0.34, 0.52, 0.7, 0.88];
+    const LASH_L = [0.7, 0.9, 1.0, 0.85, 0.75, 0.95, 1.05, 0.9, 0.8, 0.7, 0.6];
+    LASH_X.forEach((x, i) => {
       const y = lidEdge(x, open);
       const side = x < 0 ? -1 : 1;
+      const L = LASH_L[i] * (0.9 + 0.2 * shock);
       const p0 = new THREE.Vector3(x, y - 0.01, 1.05);
-      const p1 = new THREE.Vector3(x + 0.04 * side, y + 0.1, 1.07);
-      const p2 = new THREE.Vector3(x + (0.1 + 0.05 * shock) * side, y + 0.2 + 0.05 * shock, 1.08);
-      lashes.add(new THREE.Mesh(taperedTube([p0, p1, p2], 0.032, 0.004, 6), lashMat));
-    }
+      const p1 = new THREE.Vector3(x + 0.05 * side, y + 0.09 * L, 1.07);
+      const p2 = new THREE.Vector3(x + 0.2 * side * L, y + 0.14 * L, 1.08);
+      lashes.add(new THREE.Mesh(taperedTube([p0, p1, p2], 0.03, 0.003, 6), lashMat));
+    });
 
-    const BY = 1.02 + 0.12 * shock;
+    // Brow: thick at the inner end, tapering to a tail that dips outward; raised on shock.
+    const BY = 0.98 + 0.12 * shock;
     const bp = [];
     for (let i = 0; i <= 24; i++) {
-      const x = -1.05 + (2.1 * i) / 24;
-      bp.push(new THREE.Vector3(x, BY + 0.14 * (1 - (x / 1.05) ** 2), 1.04));
+      const t = i / 24;
+      const x = -0.95 + 1.9 * t;
+      const arch = 0.16 * (1 - ((x + 0.1) / 1.05) ** 2);
+      const dip = 0.12 * Math.max(0, x - 0.2) ** 2 / (0.75 * 0.75);
+      bp.push(new THREE.Vector3(x, BY + arch - dip, 1.05));
     }
-    setGeo(brow, taperedTube(bp, 0.05, 0.015, 8));
+    setGeo(brow, taperedTube(bp, 0.085, 0.012, 10));
 
     pupil.scale.setScalar(pupilR);
     eye.rotation.set(look[1], look[0], 0);
