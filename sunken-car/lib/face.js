@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { toonMat, outlineMat } from './materials.js';
 import { taperedTube, planarUV } from './geom.js';
-import { skinTexture, irisTexture, corneaTexture, scleraTexture } from './paint.js';
+import { skinTexture, irisTexture, corneaTexture, scleraTexture, pupilTexture } from './paint.js';
 
 export const SKIN_W = 7;
 export const SKIN_H = 9;
@@ -74,7 +74,11 @@ export function createEyeRig({ seed = 7, eyeRamp = 'blue', skinRamp = 'plum' } =
   iris.receiveShadow = true;
   eye.add(iris);
 
-  const pupil = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: '#1a0f1e' }));
+  const pupil = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 48),
+    new THREE.MeshBasicMaterial({ map: pupilTexture(), transparent: true, depthWrite: false }),
+  );
+  pupil.renderOrder = 1;
   pupil.position.z = 1.03;
   eye.add(pupil);
 
@@ -112,7 +116,7 @@ export function createEyeRig({ seed = 7, eyeRamp = 'blue', skinRamp = 'plum' } =
   root.add(lashes);
   const lashMat = toonMat('#2a1626', skinRamp, { side: THREE.DoubleSide });
 
-  const brow = new THREE.Mesh(new THREE.BufferGeometry(), toonMat('#3d2330', skinRamp, { side: THREE.DoubleSide }));
+  const brow = new THREE.Mesh(new THREE.BufferGeometry(), toonMat('#5a3a46', skinRamp, { side: THREE.DoubleSide }));
   root.add(brow);
 
   const setGeo = (mesh, geo) => {

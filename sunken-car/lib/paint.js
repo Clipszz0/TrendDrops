@@ -34,6 +34,20 @@ export function skinTexture(seed, SKW, SKH, S = 1024) {
   g.fillStyle = grad;
   g.fillRect(0, 0, S, S);
 
+  // Painted form: warm sun light from upper-left, plum turning away to the lower-right.
+  const blob = (x, y, r, rgba) => {
+    const [px, py] = P(x, y);
+    const rr = (r / SKW) * S;
+    const rg = g.createRadialGradient(px, py, 0, px, py, rr);
+    rg.addColorStop(0, rgba(1));
+    rg.addColorStop(1, rgba(0));
+    g.fillStyle = rg;
+    g.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+  };
+  blob(-1.8, 2.4, 4.2, (a) => `rgba(255,214,176,${0.28 * a})`);
+  blob(2.4, -1.2, 4.0, (a) => `rgba(78,30,72,${0.42 * a})`);
+  blob(1.6, 2.8, 3.0, (a) => `rgba(78,30,72,${0.3 * a})`);
+
   // Brush strokes: curved, low alpha, warm and plum variants.
   const tones = ['#ebb596', '#b8735a', '#d99a7c', '#9c5e52', '#f2c7a8', '#c4806a'];
   g.lineCap = 'round';
@@ -175,26 +189,26 @@ export function irisTexture(seed, S = 512) {
 export function corneaTexture(S = 512) {
   const c = makeCanvas(S, S);
   const g = c.getContext('2d');
-  const x0 = 0.15 * S, x1 = 0.36 * S, y0 = 0.12 * S, y1 = 0.3 * S, r = 0.03 * S;
-
-  const rounded = (x, y, w, h, rad) => {
+  // Arched window pane: a flat bottom and a rounded top, like a real car or street window.
+  // Kept outside the dilated pupil (canvas radius ~0.25) and inside the iris disc.
+  const x0 = 0.12 * S, x1 = 0.34 * S, yb = 0.26 * S, yt = 0.06 * S;
+  const cx = (x0 + x1) / 2, rad = (x1 - x0) / 2;
+  const arched = () => {
     g.beginPath();
-    g.moveTo(x + rad, y);
-    g.arcTo(x + w, y, x + w, y + h, rad);
-    g.arcTo(x + w, y + h, x, y + h, rad);
-    g.arcTo(x, y + h, x, y, rad);
-    g.arcTo(x, y, x + w, y, rad);
+    g.moveTo(x0, yb);
+    g.lineTo(x0, yt + rad);
+    g.arc(cx, yt + rad, rad, Math.PI, 0);
+    g.lineTo(x1, yb);
     g.closePath();
   };
 
-  // Window pane: soft gradient, rounded corners, feathered edge.
   g.save();
   g.filter = 'blur(1.5px)';
-  const grad = g.createLinearGradient(x0, y0, x1, y1);
+  const grad = g.createLinearGradient(x0, yt, x1, yb);
   grad.addColorStop(0, 'rgba(240,250,255,0.95)');
   grad.addColorStop(1, 'rgba(190,220,240,0.7)');
   g.fillStyle = grad;
-  rounded(x0, y0, x1 - x0, y1 - y0, r);
+  arched();
   g.fill();
   g.restore();
 
@@ -203,7 +217,7 @@ export function corneaTexture(S = 512) {
   g.filter = 'blur(0.8px)';
   g.fillStyle = 'rgba(20,34,52,0.6)';
   const bw = 0.012 * S;
-  g.fillRect(x0 + 0.42 * (x1 - x0), y0 + r, bw, y1 - y0 - 2 * r);
+  g.fillRect(x0 + 0.5 * (x1 - x0), yt + rad * 0.6, bw, yb - yt - rad * 0.6);
   g.restore();
 
   // Small secondary glint lower-right of the window.
@@ -280,4 +294,62 @@ export function shaftTexture(W = 256, H = 512) {
   g.fillStyle = grad;
   g.fillRect(0, 0, W, H);
   return toTex(c);
+}
+
+// Pupil with a soft edge, so the dilated disc doesn't read as a sticker.
+export function pupilTexture(S = 256) {
+  const c = makeCanvas(S, S);
+  const g = c.getContext('2d');
+  const rg = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  rg.addColorStop(0, '#07050c');
+  rg.addColorStop(0.82, '#120c18');
+  rg.addColorStop(0.96, 'rgba(40,24,48,0.9)');
+  rg.addColorStop(1, 'rgba(40,24,48,0)');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, S, S);
+  return toTex(c);
+}
+
+// Caustic light: bright, curved filaments on black, drawn so the pattern tiles seamlessly.
+export function causticTexture(seed, S = 512) {
+  const rnd = mulberry32(seed + 707);
+  const c = makeCanvas(S, S);
+  const g = c.getContext('2d');
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, S, S);
+  g.lineCap = 'round';
+  g.lineWidth = 2.2;
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * S, y = rnd() * S;
+    const rr = 30 + rnd() * 90;
+    const a0 = rnd() * Math.PI * 2, a1 = a0 + 1.2 + rnd() * 1.8;
+    g.strokeStyle = `rgba(190,225,255,${0.25 + rnd() * 0.35})`;
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+      g.beginPath();
+      g.arc(x + ox, y + oy, rr, a0, a1);
+      g.stroke();
+    }
+  }
+  const tex = toTex(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+// Film grain tile, seeded. Offset per frame so the grain moves like film.
+export function grainTexture(seed, S = 256) {
+  const rnd = mulberry32(seed + 909);
+  const c = makeCanvas(S, S);
+  const g = c.getContext('2d');
+  const img = g.createImageData(S, S);
+  for (let i = 0; i < S * S; i++) {
+    const v = (rnd() * 255) | 0;
+    img.data[i * 4] = v;
+    img.data[i * 4 + 1] = v;
+    img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const tex = toTex(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
 }

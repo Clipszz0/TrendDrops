@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createEyeRig } from '../lib/face.js';
 import { seg, lerp, easeInOut, easeOutBack, mulberry32 } from '../lib/rng.js';
-import { softDotTexture, shaftTexture } from '../lib/paint.js';
+import { softDotTexture, shaftTexture, causticTexture, grainTexture } from '../lib/paint.js';
 
 export function build(W = 1080, H = 1920) {
   const scene = new THREE.Scene();
@@ -57,13 +57,36 @@ export function build(W = 1080, H = 1920) {
   const shaft = new THREE.Mesh(
     new THREE.PlaneGeometry(2.4, 12),
     new THREE.MeshBasicMaterial({
-      map: shaftTexture(), transparent: true, opacity: 0.32,
+      map: shaftTexture(), transparent: true, opacity: 0.45,
       depthWrite: false, blending: THREE.AdditiveBlending,
     }),
   );
   shaft.position.set(-1.2, 1.3, 2.6);
   shaft.rotation.z = -0.42;
   scene.add(shaft);
+
+  // Water light: caustic filaments drifting over the subject, in front of it and additive.
+  const caustic = causticTexture(5);
+  caustic.repeat.set(1.6, 2.4);
+  const causticMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.9, 3.4),
+    new THREE.MeshBasicMaterial({
+      map: caustic, transparent: true, opacity: 0.06,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    }),
+  );
+  causticMesh.position.set(0, 0, 3.0);
+  scene.add(causticMesh);
+
+  // Film grain overlay, redrawn in place each frame (offset only, no per-frame texture upload).
+  const grain = grainTexture(3);
+  grain.repeat.set(4, 6);
+  const grainMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.9, 3.4),
+    new THREE.MeshBasicMaterial({ map: grain, transparent: true, opacity: 0.07, depthWrite: false }),
+  );
+  grainMesh.position.set(0, 0, 4.0);
+  scene.add(grainMesh);
 
   function renderAt(t) {
     const blink = Math.exp(-Math.pow((t - 2.85) / 0.07, 2));
@@ -80,6 +103,11 @@ export function build(W = 1080, H = 1920) {
 
     camera.position.z = lerp(7.5, 6.9, seg(t, 0, 2.5));
     camera.lookAt(0, 0.1, 0);
+
+    // Caustics drift slowly; grain jumps per frame (24 fps), deterministic from t.
+    caustic.offset.set(t * 0.02, -t * 0.035);
+    const frame = Math.floor(t * 24);
+    grain.offset.set((frame * 0.137) % 1, (frame * 0.291) % 1);
 
     const pos = motesGeo.attributes.position;
     for (let i = 0; i < NM; i++) {
